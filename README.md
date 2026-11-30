@@ -2,6 +2,13 @@
 
 Aplicativo multiplataforma de divulgação do curso Superior de Tecnologia em Desenvolvimento de Software Multiplataforma (DSM) integrado a uma arquitetura distribuída de coleta e análise de dados em tempo real.
 
+# DSM Conecta — Fatec Zona Sul
+
+**Desenvolvido por:** Victor Hugo Brito Marcelino (RA: 1371392412014)  
+**Curso:** Tecnologia em Desenvolvimento de Software Multiplataforma — Fatec Zona Sul  
+**Disciplina:** Laboratório de Desenvolvimento de Software Multiplataforma   
+**Docente:** Prof. Dr. Winston Aparecido Andrade
+
 ## Arquitetura em Camadas
 1. **Borda:** Aplicação Web/Mobile/Desktop (PWA) e Nó Sensor Simulado (`backend/simulator/simulador.py`).
 2. **Transporte:** Broker MQTT (`backend/ingestor/broker.py` / Eclipse Mosquitto).
