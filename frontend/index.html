@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSM Conecta - Fatec Zona Sul</title>
+  <style>
+    :root {
+      --primary: #b20000;
+      --dark: #1e293b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 16px; }
+    header { background: var(--primary); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .a11y-controls button { background: rgba(255,255,255,0.2); border: 1px solid #fff; color: #fff; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+    nav { display: flex; background: var(--dark); overflow-x: auto; }
+    nav button { flex: 1; padding: 12px 14px; border: none; background: transparent; color: #cbd5e1; cursor: pointer; font-weight: 600; white-space: nowrap; }
+    nav button.active { background: #334155; color: #fff; border-bottom: 3px solid #f97316; }
+    main { max-width: 960px; margin: 20px auto; padding: 0 16px 60px; }
+    .card { background: var(--card); border-radius: 8px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .badge { display: inline-block; background: #fee2e2; color: var(--primary); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-sec { background: #475569; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    input, textarea, select { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .metric { background: #fff; border-left: 4px solid var(--primary); padding: 14px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .metric h3 { margin: 0; font-size: 1.8rem; color: var(--primary); }
+    .alerta { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 12px; border-radius: 6px; margin-bottom: 14px; font-weight: bold; }
+    #lgpd-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    #lgpd-box { background: #fff; max-width: 500px; padding: 24px; border-radius: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- MODAL LGPD (RN01 / RNF14) -->
+  <div id="lgpd-modal" role="dialog" aria-labelledby="lgpd-titulo">
+    <div id="lgpd-box">
+      <h2 id="lgpd-titulo">Privacidade e Consentimento (LGPD)</h2>
+      <p>O <strong>DSM Conecta</strong> coleta métricas anônimas de navegação (sem nome, CPF ou e-mail) para avaliar o alcance das ações de divulgação do curso da Fatec Zona Sul.</p>
+      <p>Você pode consultar ou excluir os dados da sua sessão a qualquer momento na aba <strong>Privacidade</strong>.</p>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn" onclick="aceitarLGPD()">Aceitar e Continuar</button>
+        <button class="btn-sec" onclick="recusarLGPD()">Navegar sem Telemetria</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <h1>DSM Conecta — Fatec Zona Sul</h1>
+    <div class="a11y-controls" aria-label="Controles de acessibilidade">
+      <button onclick="ajustarFonte(2)" aria-label="Aumentar fonte">A+</button>
+      <button onclick="ajustarFonte(-2)" aria-label="Diminuir fonte">A-</button>
+    </div>
+  </header>
+
+  <nav role="tablist">
+    <button class="active" onclick="abrirAba('curso', this)">O Curso & Matriz</button>
+    <button onclick="abrirAba('projetos', this)">Projetos</button>
+    <button onclick="abrirAba('quiz', this)">Teste Vocacional</button>
+    <button onclick="abrirAba('eventos', this)">Eventos & Presença</button>
+    <button onclick="abrirAba('painel', this)">Painel Tempo Real</button>
+    <button onclick="abrirAba('admin', this)">Admin</button>
+    <button onclick="abrirAba('lgpd', this)">Privacidade</button>
+  </nav>
+
+  <main>
+    <!-- ABA 1: CURSO E MATRIZ -->
+    <section id="aba-curso">
+      <h2>Desenvolvimento de Software Multiplataforma</h2>
+      <div id="lista-conteudos">Carregando conteúdos...</div>
+    </section>
+
+    <!-- ABA 2: VITRINE DE PROJETOS -->
+    <section id="aba-projetos" class="hidden">
+      <h2>Vitrine de Projetos dos Estudantes</h2>
+      <div id="lista-projetos"></div>
+    </section>
+
+    <!-- ABA 3: QUESTIONÁRIO DE AFINIDADE VOCACIONAL -->
+    <section id="aba-quiz" class="hidden">
+      <div class="card">
+        <h2>Questionário de Afinidade Vocacional (RF09)</h2>
+        <p><em>Resultado meramente orientativo, sem vínculo com o vestibular (RN06).</em></p>
+        <label>1. Você gosta de resolver problemas lógicos e criar aplicativos ou sites?</label>
+        <select id="q1"><option value="3">Sim, muito!</option><option value="2">Tenho curiosidade</option><option value="1">Pouco</option></select>
+        <label>2. Tem interesse em trabalhar com dados, inteligência artificial e nuvem?</label>
+        <select id="q2"><option value="3">Sim, com certeza</option><option value="2">Talvez</option><option value="1">Não muito</option></select>
+        <button class="btn" onclick="enviarQuiz()">Ver Meu Resultado</button>
+        <div id="resultado-quiz" style="margin-top:14px; font-weight:bold;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: EVENTOS E PRESENÇA -->
+    <section id="aba-eventos" class="hidden">
+      <h2>Agenda de Eventos & Registro de Presença</h2>
+      <div id="lista-eventos"></div>
+      <div class="card">
+        <h3>Registrar Presença por Código QR (RF10)</h3>
+        <input type="text" id="input-qr" placeholder="Digite o código do estande (ex: FATEC-DSM-2026)" />
+        <button class="btn" onclick="registrarPresenca()">Confirmar Presença</button>
+        <p id="msg-presenca"></p>
+      </div>
+    </section>
+
+    <!-- ABA 5: PAINEL PÚBLICO EM TEMPO REAL -->
+    <section id="aba-painel" class="hidden">
+      <h2>Painel Público de Métricas em Tempo Real (WebSocket)</h2>
+      <div id="banner-anomalia" class="alerta hidden">⚠️ Alerta Estatístico (RF22): Pico anormal de acessos detectado na janela atual!</div>
+      <div class="grid">
+        <div class="metric"><h3 id="m-ativos">0</h3><span>Visitantes Ativos (60m)</span></div>
+        <div class="metric"><h3 id="m-eventos">0</h3><span>Total de Eventos</span></div>
+        <div class="metric"><h3 id="m-presencas">0</h3><span>Presenças em Eventos</span></div>
+        <div class="metric"><h3 id="m-media">0</h3><span>Média Eventos/Min</span></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h3>Ranking por Categoria (Janela Deslizante)</h3>
+        <ul id="lista-ranking"></ul>
+        <a class="btn-sec" href="/api/exportar?formato=csv" target="_blank">Baixar Dados Abertos (CSV)</a>
+        <a class="btn-sec" href="/api/exportar?formato=json" target="_blank">Baixar JSON</a>
+      </div>
+    </section>
+
+    <!-- ABA 6: PAINEL ADMINISTRATIVO -->
+    <section id="aba-admin" class="hidden">
+      <div class="card">
+        <h2>Painel Administrativo — Publicar Conteúdo (RF23)</h2>
+        <input type="password" id="admin-token" placeholder="Token Administrativo (chave_super_secreta_fatec_2026)" />
+        <input type="text" id="admin-titulo" placeholder="Título do conteúdo" />
+        <select id="admin-secao">
+          <option value="apresentacao">Apresentação</option>
+          <option value="matriz">Matriz Curricular</option>
+          <option value="faq">Dúvidas Frequentes</option>
+        </select>
+        <textarea id="admin-corpo" rows="3" placeholder="Texto do conteúdo..."></textarea>
+        <button class="btn" onclick="publicarConteudo()">Publicar no App</button>
+        <p id="msg-admin"></p>
+      </div>
+    </section>
+
+    <!-- ABA 7: PRIVACIDADE / LGPD -->
+    <section id="aba-lgpd" class="hidden">
+      <div class="card">
+        <h2>Transparência e Controle da Sessão (RF12)</h2>
+        <p>ID Anônimo da sua sessão: <code id="display-sessao">Sem consentimento</code></p>
+        <button class="btn-sec" onclick="carregarHistoricoSessao()">Ver Minhas Interações</button>
+        <button class="btn" onclick="excluirMeusDados()">Excluir Todos os Meus Dados (LGPD)</button>
+        <ul id="lista-historico" style="margin-top:12px;"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let tamanhoFonte = 16;
+    function ajustarFonte(delta) {
+      tamanhoFonte = Math.min(24, Math.max(12, tamanhoFonte + delta));
+      document.body.style.fontSize = tamanhoFonte + 'px';
+    }
+
+    function getSessionId() {
+      return localStorage.getItem('dsm_session_id') || '';
+    }
+
+    if (localStorage.getItem('dsm_lgpd_decisao')) {
+      document.getElementById('lgpd-modal').classList.add('hidden');
+      document.getElementById('display-sessao').innerText = getSessionId() || 'Recusado (sem rastreio)';
+    }
+
+    function aceitarLGPD() {
+      const id = 'sess-' + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem('dsm_session_id', id);
+      localStorage.setItem('dsm_lgpd_decisao', 'aceito');
+      document.getElementById('lgpd-modal').classList.add('hidden');
+      document.getElementById('display-sessao').innerText = id;
+      enviarTelemetria('interacao', { acao: 'aceite_lgpd', tela: 'curso' });
+    }
+
+    function recusarLGPD() {
+      localStorage.removeItem('dsm_session_id');
+      localStorage.setItem('dsm_lgpd_decisao', 'recusado');
+      document.getElementById('lgpd-modal').classList.add('hidden');
+      document.getElementById('display-sessao').innerText = 'Recusado (sem rastreio)';
+    }
+
+    async function enviarTelemetria(category, payload) {
+      const session_id = getSessionId();
+      if (!session_id) return; // RN01: não envia nada sem consentimento
+      try {
+        await fetch('/api/telemetria', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id, category, origin: 'app', payload })
+        });
+      } catch (e) {
+        console.warn('Modo offline: evento armazenado localmente');
+      }
+    }
+
+    function abrirAba(nome, botao) {
+      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('aba-' + nome).classList.remove('hidden');
+      botao.classList.add('active');
+      enviarTelemetria('interacao', { tela: nome });
+    }
+
+    async function carregarDados() {
+      try {
+        const [resC, resP, resE] = await Promise.all([
+          fetch('/api/conteudos'), fetch('/api/projetos'), fetch('/api/eventos')
+        ]);
+        const conteudos = await resC.json();
+        const projetos = await resP.json();
+        const eventos = await resE.json();
+        localStorage.setItem('cache_conteudos', JSON.stringify(conteudos));
+        renderizar(conteudos, projetos, eventos);
+      } catch {
+        const cache = JSON.parse(localStorage.getItem('cache_conteudos') || '[]');
+        renderizar(cache, [], []);
+      }
+    }
+
+    function renderizar(conteudos, projetos, eventos) {
+      document.getElementById('lista-conteudos').innerHTML = conteudos.map(c =>
+        `<div class="card"><span class="badge">${c.secao}</span><h3>${c.titulo}</h3><p>${c.corpo}</p></div>`
+      ).join('');
+      document.getElementById('lista-projetos').innerHTML = projetos.map(p =>
+        `<div class="card"><h3>${p.titulo}</h3><p>${p.descricao}</p><span class="badge">${p.tecnologias}</span></div>`
+      ).join('');
+      document.getElementById('lista-eventos').innerHTML = eventos.map(e =>
+        `<div class="card"><h3>${e.titulo}</h3><p>Local: ${e.local}</p><p>Código QR: <strong>${e.codigo_qr}</strong></p></div>`
+      ).join('');
+    }
+
+    function enviarQuiz() {
+      const soma = Number(document.getElementById('q1').value) + Number(document.getElementById('q2').value);
+      const perfil = soma >= 5 ? 'Alta afinidade com Engenharia de Software e Dados!' : 'Boa afinidade! Vale conhecer os projetos do curso.';
+      document.getElementById('resultado-quiz').innerText = perfil;
+      enviarTelemetria('quiz', { pontuacao: soma, perfil });
+    }
+
+    async function registrarPresenca() {
+      const session_id = getSessionId();
+      if (!session_id) return alert('Aceite o termo de privacidade para registrar presença.');
+      const codigo_qr = document.getElementById('input-qr').value.trim();
+      const res = await fetch('/api/presenca', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id, evento_id: 1, metodo: 'qrcode', codigo_qr })
+      });
+      const data = await res.json();
+      document.getElementById('msg-presenca').innerText = res.ok ? '✅ ' + data.status : '❌ ' + data.detail;
+      enviarTelemetria('presenca', { metodo: 'qrcode', sucesso: res.ok });
+    }
+
+    async function publicarConteudo() {
+      const token = document.getElementById('admin-token').value;
+      const titulo = document.getElementById('admin-titulo').value;
+      const secao = document.getElementById('admin-secao').value;
+      const corpo = document.getElementById('admin-corpo').value;
+      const res = await fetch('/api/admin/conteudos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ titulo, secao, corpo })
+      });
+      document.getElementById('msg-admin').innerText = res.ok ? '✅ Publicado com sucesso!' : '❌ Token inválido.';
+      if (res.ok) carregarDados();
+    }
+
+    async function carregarHistoricoSessao() {
+      const id = getSessionId();
+      if (!id) return;
+      const res = await fetch('/api/sessao/' + id);
+      const lista = await res.json();
+      document.getElementById('lista-historico').innerHTML = lista.map(i =>
+        `<li>[${i.timestamp}] <strong>${i.category}</strong>: ${i.payload_json}</li>`
+      ).join('');
+    }
+
+    async function excluirMeusDados() {
+      const id = getSessionId();
+      if (!id) return;
+      await fetch('/api/sessao/' + id, { method: 'DELETE' });
+      localStorage.removeItem('dsm_session_id');
+      localStorage.removeItem('dsm_lgpd_decisao');
+      alert('Seus dados foram excluídos conforme a LGPD.');
+      location.reload();
+    }
+
+    // Conexão WebSocket para Painel em Tempo Real (RNF05)
+    const ws = new WebSocket(`ws://${location.host}/ws/tempo-real`);
+    ws.onmessage = (event) => {
+      const m = JSON.parse(event.data);
+      document.getElementById('m-ativos').innerText = m.visitantes_ativos_janela;
+      document.getElementById('m-eventos').innerText = m.total_eventos_historico;
+      document.getElementById('m-presencas').innerText = m.total_presencas;
+      document.getElementById('m-media').innerText = m.media_movel_por_minuto;
+      document.getElementById('banner-anomalia').classList.toggle('hidden', !m.alerta_anomalia);
+      document.getElementById('lista-ranking').innerHTML = m.ranking_categorias.map(r =>
+        `<li><strong>${r.category}</strong>: ${r.total} eventos</li>`
+      ).join('');
+    };
+
+    carregarDados();
+  </script>
+</body>
+</html>

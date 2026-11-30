@@ -1,0 +1,23 @@
+name: CI - DSM Conecta
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  testes-automatizados:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: |
+          pip install fastapi uvicorn paho-mqtt amqtt pydantic pytest pytest-cov httpx websockets python-dotenv
+      - name: Executar suíte de testes e validar cobertura mínima de 70%
+        run: |
+          pytest --cov=backend --cov-fail-under=70
