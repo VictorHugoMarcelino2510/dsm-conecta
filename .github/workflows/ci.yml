@@ -20,4 +20,4 @@ jobs:
           pip install fastapi uvicorn paho-mqtt amqtt pydantic pytest pytest-cov httpx websockets python-dotenv
       - name: Executar suíte de testes e validar cobertura mínima de 70%
         run: |
-          pytest --cov=backend --cov-fail-under=70
+          PYTHONPATH=. pytest --cov=backend --cov-fail-under=70
