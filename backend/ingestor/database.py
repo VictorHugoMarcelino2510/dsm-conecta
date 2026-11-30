@@ -108,10 +108,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-if __name__ == "__main__":
-    init_db()
-    print(f"Banco inicializado com sucesso em: {DB_PATH}")
-    init_db()
+init_db()
 
 if __name__ == "__main__":
     print(f"Banco inicializado com sucesso em: {DB_PATH}")
