@@ -4,7 +4,7 @@ Aplicativo multiplataforma de divulgação do curso Superior de Tecnologia em De
 
 # DSM Conecta — Fatec Zona Sul
 
-**Desenvolvido por:** Victor Hugo Brito Marcelino (RA: 1371392412014)  
+**Desenvolvido por:** Victor Hugo Brito Marcelino (RA: 1371392412014) e Gabriel Oliveira Sousa
 **Curso:** Tecnologia em Desenvolvimento de Software Multiplataforma — Fatec Zona Sul  
 **Disciplina:** Laboratório de Desenvolvimento de Software Multiplataforma   
 **Docente:** Prof. Dr. Winston Aparecido Andrade
